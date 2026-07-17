@@ -1,0 +1,26 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'hero_text_content.dart';
+import 'app_mockup_display.dart';
+
+class HeroSection extends StatelessWidget {
+  const HeroSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 200.w, vertical: 48.h),
+      child: const Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Left side: Text Content
+          Expanded(flex: 1, child: HeroTextContent()),
+
+          // Right side: App Mockup
+          Expanded(flex: 1, child: AppMockupDisplay()),
+        ],
+      ),
+    );
+  }
+}
