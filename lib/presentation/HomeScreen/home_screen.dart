@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:roman_portfolio/presentation/about/about_screen.dart';
+import 'package:roman_portfolio/presentation/skills/skills_screen.dart';
 import 'widgets/custom_app_bar.dart';
 import 'widgets/hero_section.dart';
 
@@ -71,6 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       AboutScreen(),
 
                       /// skills
+                      SkillsScreen(),
 
                       /// projects
 

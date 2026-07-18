@@ -124,39 +124,7 @@ class _AboutScreenState extends State<AboutScreen> {
           ),
           SizedBox(height: 64.h),
           // Stats section
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(vertical: 40.h, horizontal: 48.w),
-            decoration: BoxDecoration(
-              color: const Color(0xFF0A0F18),
-              borderRadius: BorderRadius.circular(24.r),
-              border: Border.all(color: Colors.grey.withValues(alpha: 0.15)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _buildStatItem("1+", "Years Experience"),
-                Container(
-                  width: 1,
-                  height: 60.h,
-                  color: Colors.grey.withValues(alpha: 0.2),
-                ),
-                _buildStatItem("5+", "Major Projects"),
-                Container(
-                  width: 1,
-                  height: 60.h,
-                  color: Colors.grey.withValues(alpha: 0.2),
-                ),
-                _buildStatItem("120+", "LeetCode Solved"),
-                Container(
-                  width: 1,
-                  height: 60.h,
-                  color: Colors.grey.withValues(alpha: 0.2),
-                ),
-                _buildStatItem("85+", "Codeforces Solved"),
-              ],
-            ),
-          ),
+          const _StatsContainer(),
         ],
       ),
     );
@@ -182,6 +150,17 @@ class _AboutScreenState extends State<AboutScreen> {
       ),
     );
   }
+}
+
+class _StatsContainer extends StatefulWidget {
+  const _StatsContainer();
+
+  @override
+  State<_StatsContainer> createState() => _StatsContainerState();
+}
+
+class _StatsContainerState extends State<_StatsContainer> {
+  bool _isHovered = false;
 
   Widget _buildStatItem(String value, String label) {
     return Column(
@@ -201,6 +180,54 @@ class _AboutScreenState extends State<AboutScreen> {
           style: GoogleFonts.poppins(color: Colors.grey, fontSize: 14.sp),
         ),
       ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(vertical: 40.h, horizontal: 48.w),
+        decoration: BoxDecoration(
+          color: _isHovered
+              ? const Color(0xFF00FFFF).withValues(alpha: 0.05)
+              : Colors.transparent, // Like the skill cards
+          borderRadius: BorderRadius.circular(24.r),
+          border: Border.all(
+            color: _isHovered
+                ? const Color(0xFF00FFFF).withValues(alpha: 0.5)
+                : Colors.white.withValues(alpha: 0.05),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _buildStatItem("1+", "Years Experience"),
+            Container(
+              width: 1,
+              height: 60.h,
+              color: Colors.grey.withValues(alpha: 0.2),
+            ),
+            _buildStatItem("5+", "Major Projects"),
+            Container(
+              width: 1,
+              height: 60.h,
+              color: Colors.grey.withValues(alpha: 0.2),
+            ),
+            _buildStatItem("120+", "LeetCode Solved"),
+            Container(
+              width: 1,
+              height: 60.h,
+              color: Colors.grey.withValues(alpha: 0.2),
+            ),
+            _buildStatItem("85+", "Codeforces Solved"),
+          ],
+        ),
+      ),
     );
   }
 }
