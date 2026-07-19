@@ -34,7 +34,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 200.w, vertical: 64.h),
-      color: const Color.fromARGB(255, 10, 17, 28),
+      color: const Color(0xFF0A111C),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
