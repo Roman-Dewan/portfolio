@@ -15,6 +15,101 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  late ScrollController _scrollController;
+  bool _isScrolled = false;
+  String _activeSection = 'Home';
+
+  final Map<String, GlobalKey> _sectionKeys = {
+    'Home': GlobalKey(),
+    'About': GlobalKey(),
+    'Skills': GlobalKey(),
+    'Projects': GlobalKey(),
+    'Contact': GlobalKey(),
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    if (_scrollController.offset > 50 && !_isScrolled) {
+      setState(() {
+        _isScrolled = true;
+      });
+    } else if (_scrollController.offset <= 50 && _isScrolled) {
+      setState(() {
+        _isScrolled = false;
+      });
+    }
+
+    // Determine which section is currently visible
+    String? visibleSection;
+    for (var entry in _sectionKeys.entries) {
+      final key = entry.value;
+      if (key.currentContext != null) {
+        final RenderObject? renderObject = key.currentContext!
+            .findRenderObject();
+        if (renderObject is RenderBox && renderObject.hasSize) {
+          final position = renderObject.localToGlobal(Offset.zero).dy;
+          // The section is considered active if its top edge is above the middle of the screen
+          if (position <= MediaQuery.of(context).size.height * 0.4) {
+            visibleSection = entry.key;
+          }
+        }
+      }
+    }
+
+    if (visibleSection != null && visibleSection != _activeSection) {
+      setState(() {
+        _activeSection = visibleSection!;
+      });
+    }
+  }
+
+  void _scrollToSection(String section) {
+    final key = _sectionKeys[section];
+    if (key?.currentContext != null) {
+      final context = key!.currentContext!;
+      final RenderObject? renderObject = context.findRenderObject();
+      if (renderObject is RenderBox && renderObject.hasSize) {
+        final ScrollableState? scrollable = Scrollable.maybeOf(context);
+        if (scrollable != null && _scrollController.hasClients) {
+          final RenderBox scrollableBox =
+              scrollable.context.findRenderObject() as RenderBox;
+          final Offset offset = renderObject.localToGlobal(
+            Offset.zero,
+            ancestor: scrollableBox,
+          );
+
+          // Calculate the target scroll position, subtracting the app bar height (100)
+          // so the section header isn't hidden underneath the floating app bar.
+          final double targetScrollOffset =
+              _scrollController.offset + offset.dy - 100.h;
+
+          _scrollController.animateTo(
+            targetScrollOffset.clamp(
+              0.0,
+              _scrollController.position.maxScrollExtent,
+            ),
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeInOut,
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -61,31 +156,47 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
 
           // Main Content
-          Column(
-            children: [
-              const CustomAppBar(),
-              const Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      HeroSection(),
-
-                      /// about
-                      AboutScreen(),
-
-                      /// skills
-                      SkillsScreen(),
-
-                      /// projects
-                      ProjectScreen(),
-
-                      /// contact
-                      ContactScreen(),
-                    ],
+          Positioned.fill(
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              child: Column(
+                children: [
+                  SizedBox(height: 100.h), // Offset for floating app bar
+                  SizedBox(
+                    key: _sectionKeys['Home'],
+                    child: HeroSection(onViewMyWorkTap: () => _scrollToSection('Projects')),
                   ),
-                ),
+                  SizedBox(
+                    key: _sectionKeys['About'],
+                    child: const AboutScreen(),
+                  ),
+                  SizedBox(
+                    key: _sectionKeys['Skills'],
+                    child: const SkillsScreen(),
+                  ),
+                  SizedBox(
+                    key: _sectionKeys['Projects'],
+                    child: const ProjectScreen(),
+                  ),
+                  SizedBox(
+                    key: _sectionKeys['Contact'],
+                    child: const ContactScreen(),
+                  ),
+                ],
               ),
-            ],
+            ),
+          ),
+
+          // Custom AppBar pinned at top
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: CustomAppBar(
+              isScrolled: _isScrolled,
+              activeSection: _activeSection,
+              onNavTap: _scrollToSection,
+            ),
           ),
         ],
       ),

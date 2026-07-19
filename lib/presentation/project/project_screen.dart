@@ -219,4 +219,3 @@ class _ProjectScreenState extends State<ProjectScreen> {
     );
   }
 }
-

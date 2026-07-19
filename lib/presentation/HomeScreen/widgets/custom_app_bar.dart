@@ -1,20 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:roman_portfolio/core/responsive/responsive_layout.dart';
+import 'package:roman_portfolio/widgets/contact_modal.dart';
 
 class CustomAppBar extends StatelessWidget {
-  const CustomAppBar({super.key});
+  final bool isScrolled;
+  final String activeSection;
+  final Function(String)? onNavTap;
+
+  const CustomAppBar({
+    super.key,
+    this.isScrolled = false,
+    this.activeSection = 'Home',
+    this.onNavTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return ResponsiveLayout(
-      mobile: _buildMobileAppBar(),
-      desktop: _buildDesktopAppBar(),
+      mobile: _buildMobileAppBar(context),
+      desktop: _buildDesktopAppBar(context),
     );
   }
 
-  Widget _buildMobileAppBar() {
-    return Padding(
+  Widget _buildMobileAppBar(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      color: isScrolled ? const Color(0xFF050B14) : Colors.transparent,
       padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -22,11 +35,11 @@ class CustomAppBar extends StatelessWidget {
           // Logo
           Text(
             '< RD />',
-            style: TextStyle(
+            style: GoogleFonts.poppins(
               color: const Color(0xFF00FFFF),
-              fontSize: 24.sp,
+              fontSize: 20.sp,
               fontWeight: FontWeight.bold,
-              letterSpacing: 1.5,
+              letterSpacing: 1.2,
             ),
           ),
           // Menu Icon
@@ -36,8 +49,10 @@ class CustomAppBar extends StatelessWidget {
     );
   }
 
-  Widget _buildDesktopAppBar() {
-    return Padding(
+  Widget _buildDesktopAppBar(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      color: isScrolled ? const Color(0xFF050B14) : Colors.transparent,
       padding: EdgeInsets.symmetric(horizontal: 200.w, vertical: 24.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -45,54 +60,78 @@ class CustomAppBar extends StatelessWidget {
           // Logo
           Text(
             '< RD />',
-            style: TextStyle(
+            style: GoogleFonts.poppins(
               color: const Color(0xFF00FFFF),
-              fontSize: 24.sp,
+              fontSize: 20.sp,
               fontWeight: FontWeight.bold,
-              letterSpacing: 1.5,
+              letterSpacing: 1.2,
             ),
           ),
 
-          // Navigation Links
-          Row(
-            children: [
-              _buildNavLink('Home', isActive: true),
-              _buildNavLink('About'),
-              _buildNavLink('Skills'),
-              _buildNavLink('Projects'),
-              _buildNavLink('Contact'),
-            ],
+          // Navigation Links Container
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(
+                alpha: 0.03,
+              ), // Subtle background without border
+              borderRadius: BorderRadius.circular(30.r),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildNavLink('Home', isActive: activeSection == 'Home'),
+                _buildNavLink('About', isActive: activeSection == 'About'),
+                _buildNavLink('Skills', isActive: activeSection == 'Skills'),
+                _buildNavLink(
+                  'Projects',
+                  isActive: activeSection == 'Projects',
+                ),
+                _buildNavLink('Contact', isActive: activeSection == 'Contact'),
+              ],
+            ),
           ),
 
           // Hire Me Button
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFF004444).withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(30.r),
-              border: Border.all(
-                color: const Color(0xFF00FFFF).withValues(alpha: 0.5),
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => const ContactModal(),
+                );
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+                decoration: BoxDecoration(
+                  color: const Color(
+                    0xFF00FFFF,
+                  ).withValues(alpha: 0.08), // Dark cyan pill background
+                  borderRadius: BorderRadius.circular(30.r),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 6.w,
+                      height: 6.w,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF00FFFF),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    Text(
+                      'Hire Me',
+                      style: GoogleFonts.poppins(
+                        color: const Color(0xFF00FFFF),
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14.sp,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 8.w,
-                  height: 8.w,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF00FFFF),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                SizedBox(width: 8.w),
-                const Text(
-                  'Hire Me',
-                  style: TextStyle(
-                    color: Color(0xFF00FFFF),
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
             ),
           ),
         ],
@@ -101,14 +140,28 @@ class CustomAppBar extends StatelessWidget {
   }
 
   Widget _buildNavLink(String title, {bool isActive = false}) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Text(
-        title,
-        style: TextStyle(
-          color: isActive ? const Color(0xFF00FFFF) : Colors.grey.shade400,
-          fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-          fontSize: 16.sp,
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => onNavTap?.call(title),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+          decoration: isActive
+              ? BoxDecoration(
+                  color: const Color(
+                    0xFF00FFFF,
+                  ).withValues(alpha: 0.08), // Match active item to button bg
+                  borderRadius: BorderRadius.circular(30.r),
+                )
+              : null,
+          child: Text(
+            title,
+            style: GoogleFonts.poppins(
+              color: isActive ? const Color(0xFF00FFFF) : Colors.grey.shade400,
+              fontWeight: isActive ? FontWeight.w500 : FontWeight.w400,
+              fontSize: 14.sp,
+            ),
+          ),
         ),
       ),
     );

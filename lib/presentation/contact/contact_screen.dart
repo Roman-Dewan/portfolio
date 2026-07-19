@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:roman_portfolio/core/responsive/responsive_layout.dart';
 import 'package:roman_portfolio/widgets/section_tag_name.dart';
+import 'package:roman_portfolio/widgets/contact_modal.dart';
 import 'widgets/contact_info_card.dart';
 import 'widgets/footer.dart';
 
@@ -74,7 +75,7 @@ class ContactScreen extends StatelessWidget {
             ContactInfoCard(
               title: "EMAIL",
               value: "roman.dewan18@gmail.com",
-              url: "mailto:roman.dewan18@gmail.com",
+              url: "https://mail.google.com/mail/?view=cm&fs=1&to=roman.dewan18@gmail.com",
             ),
             ContactInfoCard(
               title: "GITHUB",
@@ -84,7 +85,7 @@ class ContactScreen extends StatelessWidget {
             ContactInfoCard(
               title: "LINKEDIN",
               value: "roman-dewan",
-              url: "https://linkedin.com/in/roman-dewan",
+              url: "https://www.linkedin.com/in/md-roman-dewan-462a042b6/",
             ),
             ContactInfoCard(
               title: "RESUME",
@@ -106,36 +107,44 @@ class ContactScreen extends StatelessWidget {
           cursor: SystemMouseCursors.click,
           onEnter: (_) => setState(() => isHovered = true),
           onExit: (_) => setState(() => isHovered = false),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFF00FFFF),
-              borderRadius: BorderRadius.circular(30.r), // Match pill shape
-              boxShadow: isHovered
-                  ? [
-                      BoxShadow(
-                        color: const Color(0xFF00FFFF).withValues(alpha: 0.5),
-                        blurRadius: 20,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : [],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  "Say hello",
-                  style: GoogleFonts.poppins(
-                    color: Colors.black,
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.bold,
+          child: GestureDetector(
+            onTap: () {
+              showDialog(
+                context: context,
+                builder: (context) => const ContactModal(),
+              );
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
+              decoration: BoxDecoration(
+                color: const Color(0xFF00FFFF),
+                borderRadius: BorderRadius.circular(30.r), // Match pill shape
+                boxShadow: isHovered
+                    ? [
+                        BoxShadow(
+                          color: const Color(0xFF00FFFF).withValues(alpha: 0.5),
+                          blurRadius: 20,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                    : [],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    "Say hello",
+                    style: GoogleFonts.poppins(
+                      color: Colors.black,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                SizedBox(width: 8.w),
-                Icon(Icons.arrow_forward, color: Colors.black, size: 20.sp),
-              ],
+                  SizedBox(width: 8.w),
+                  Icon(Icons.arrow_forward, color: Colors.black, size: 20.sp),
+                ],
+              ),
             ),
           ),
         );

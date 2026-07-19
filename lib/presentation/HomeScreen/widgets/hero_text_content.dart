@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:roman_portfolio/widgets/contact_modal.dart';
+
+import 'package:url_launcher/url_launcher.dart';
 
 class HeroTextContent extends StatelessWidget {
-  const HeroTextContent({super.key});
+  final VoidCallback onViewMyWorkTap;
+
+  const HeroTextContent({super.key, required this.onViewMyWorkTap});
 
   @override
   Widget build(BuildContext context) {
@@ -110,59 +115,16 @@ class HeroTextContent extends StatelessWidget {
         // Action Buttons
         Row(
           children: [
-            // View My Work Button
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
-              decoration: BoxDecoration(
-                color: const Color(0xFF00FFFF),
-                borderRadius: BorderRadius.circular(8.r),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF00FFFF).withValues(alpha: 0.3),
-                    blurRadius: 20,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Text(
-                    'View My Work',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16.sp,
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
-                  Icon(Icons.arrow_forward, color: Colors.black, size: 20.sp),
-                ],
-              ),
-            ),
+            _PrimaryButton(text: 'View My Work', onTap: onViewMyWorkTap),
             SizedBox(width: 24.w),
-
-            // Get In Touch Button
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(8.r),
-                border: Border.all(color: Colors.grey.shade800),
-              ),
-              child: Row(
-                children: [
-                  Text(
-                    'Get In Touch',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16.sp,
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
-                  Icon(Icons.arrow_outward, color: Colors.white, size: 20.sp),
-                ],
-              ),
+            _SecondaryButton(
+              text: 'Get In Touch',
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => const ContactModal(),
+                );
+              },
             ),
           ],
         ),
@@ -181,23 +143,174 @@ class HeroTextContent extends StatelessWidget {
               ),
             ),
             SizedBox(width: 16.w),
-            _buildSocialLink('GitHub'),
+            _HoverSocialLink(
+              title: 'GitHub',
+              url: 'https://github.com/roman-dewan',
+            ),
             SizedBox(width: 16.w),
-            _buildSocialLink('LinkedIn'),
+            _HoverSocialLink(
+              title: 'LinkedIn',
+              url: 'https://www.linkedin.com/in/md-roman-dewan-462a042b6/',
+            ),
           ],
         ),
       ],
     );
   }
+}
 
-  Widget _buildSocialLink(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        color: Colors.white,
-        fontWeight: FontWeight.w600,
-        decoration: TextDecoration.underline,
-        decorationColor: Colors.grey,
+class _HoverSocialLink extends StatefulWidget {
+  final String title;
+  final String url;
+
+  const _HoverSocialLink({required this.title, required this.url});
+
+  @override
+  State<_HoverSocialLink> createState() => _HoverSocialLinkState();
+}
+
+class _HoverSocialLinkState extends State<_HoverSocialLink> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: () async {
+          final uri = Uri.parse(widget.url);
+          if (await canLaunchUrl(uri)) {
+            await launchUrl(uri);
+          }
+        },
+        child: AnimatedDefaultTextStyle(
+          duration: const Duration(milliseconds: 200),
+          style: TextStyle(
+            color: _isHovered ? const Color(0xFF00FFFF) : Colors.white,
+            fontWeight: FontWeight.w600,
+            decoration: TextDecoration.underline,
+            decorationColor: _isHovered ? const Color(0xFF00FFFF) : Colors.grey,
+          ),
+          child: Text(widget.title),
+        ),
+      ),
+    );
+  }
+}
+
+class _PrimaryButton extends StatefulWidget {
+  final String text;
+  final VoidCallback onTap;
+
+  const _PrimaryButton({required this.text, required this.onTap});
+
+  @override
+  State<_PrimaryButton> createState() => _PrimaryButtonState();
+}
+
+class _PrimaryButtonState extends State<_PrimaryButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
+          decoration: BoxDecoration(
+            color: _isHovered ? Colors.white : const Color(0xFF00FFFF),
+            borderRadius: BorderRadius.circular(8.r),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(
+                  0xFF00FFFF,
+                ).withValues(alpha: _isHovered ? 0.6 : 0.3),
+                blurRadius: _isHovered ? 30 : 20,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Text(
+                widget.text,
+                style: TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16.sp,
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Icon(Icons.arrow_forward, color: Colors.black, size: 20.sp),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SecondaryButton extends StatefulWidget {
+  final String text;
+  final VoidCallback onTap;
+
+  const _SecondaryButton({required this.text, required this.onTap});
+
+  @override
+  State<_SecondaryButton> createState() => _SecondaryButtonState();
+}
+
+class _SecondaryButtonState extends State<_SecondaryButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
+          decoration: BoxDecoration(
+            color: _isHovered
+                ? const Color(0xFF00FFFF).withValues(alpha: 0.1)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(8.r),
+            border: Border.all(
+              color: _isHovered
+                  ? const Color(0xFF00FFFF)
+                  : Colors.grey.shade800,
+            ),
+          ),
+          child: Row(
+            children: [
+              Text(
+                widget.text,
+                style: TextStyle(
+                  color: _isHovered ? const Color(0xFF00FFFF) : Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16.sp,
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Icon(
+                Icons.arrow_outward,
+                color: _isHovered ? const Color(0xFF00FFFF) : Colors.white,
+                size: 20.sp,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
