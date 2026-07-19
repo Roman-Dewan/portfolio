@@ -19,13 +19,77 @@ class _SkillsScreenState extends State<SkillsScreen> {
   }
 
   Widget _mobileScreen() {
-    return const SizedBox(
-      height: 400, // Placeholder height
-      child: Center(
-        child: Text(
-          'Skills Section (Mobile)',
-          style: TextStyle(color: Colors.white, fontSize: 24),
-        ),
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),
+      color: const Color(0xFF0A111C),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionTagName(title: "Flutter Toolbox"),
+          SizedBox(height: 16.h),
+          Text(
+            "Technologies I work with.",
+            style: GoogleFonts.poppins(
+              fontSize: 32.sp,
+              fontWeight: FontWeight.w800,
+              height: 1.1,
+              letterSpacing: -1,
+              color: Colors.white,
+            ),
+          ),
+          SizedBox(height: 12.h),
+          Text(
+            "A comprehensive look around Flutter and mobile-first development.",
+            style: GoogleFonts.poppins(
+              color: Colors.grey.shade400,
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+          SizedBox(height: 32.h),
+          _buildSkillCard(
+            "FLUTTER & DART",
+            ["Flutter", "Dart", "Widget Tree", "Custom Paint", "Animations"],
+            const Color(0xFF00FFFF),
+            isMobile: true,
+          ),
+          SizedBox(height: 16.h),
+          _buildSkillCard(
+            "STATE MANAGEMENT",
+            ["Provider", "GetIt", "BLoC", "Riverpod"],
+            const Color(0xFFD500F9),
+            isMobile: true,
+          ),
+          SizedBox(height: 16.h),
+          _buildSkillCard(
+            "ARCHITECTURE",
+            ["Clean Architecture", "MVVM", "Repository Pattern", "DI"],
+            const Color(0xFF00FFFF),
+            isMobile: true,
+          ),
+          SizedBox(height: 16.h),
+          _buildSkillCard(
+            "BACKEND & SERVICES",
+            ["Firebase", "REST API", "Dio", "FireStore", "FCM"],
+            const Color(0xFFFF9100),
+            isMobile: true,
+          ),
+          SizedBox(height: 16.h),
+          _buildSkillCard(
+            "DEV TOOLS",
+            ["Git", "Android Studio", "VS Code", "Postman"],
+            const Color(0xFF76FF03),
+            isMobile: true,
+          ),
+          SizedBox(height: 16.h),
+          _buildSkillCard(
+            "CORE CS",
+            ["Data Structures", "Algorithms", "OOP", "SQL"],
+            Colors.grey.shade400,
+            isMobile: true,
+          ),
+        ],
       ),
     );
   }
@@ -137,12 +201,14 @@ class _SkillsScreenState extends State<SkillsScreen> {
   Widget _buildSkillCard(
     String category,
     List<String> skills,
-    Color themeColor,
-  ) {
+    Color themeColor, {
+    bool isMobile = false,
+  }) {
     return _SkillCard(
       category: category,
       skills: skills,
       themeColor: themeColor,
+      isMobile: isMobile,
     );
   }
 }
@@ -151,11 +217,13 @@ class _SkillCard extends StatefulWidget {
   final String category;
   final List<String> skills;
   final Color themeColor;
+  final bool isMobile;
 
   const _SkillCard({
     required this.category,
     required this.skills,
     required this.themeColor,
+    this.isMobile = false,
   });
 
   @override
@@ -172,7 +240,7 @@ class _SkillCardState extends State<_SkillCard> {
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.all(24.w),
+        padding: EdgeInsets.all(widget.isMobile ? 16.w : 24.w),
         decoration: BoxDecoration(
           color: _isHovered
               ? widget.themeColor.withValues(alpha: 0.05)
@@ -195,7 +263,7 @@ class _SkillCardState extends State<_SkillCard> {
                   widget.category,
                   style: TextStyle(
                     color: widget.themeColor,
-                    fontSize: 12.sp,
+                    fontSize: widget.isMobile ? 10.sp : 12.sp,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.5,
                   ),
@@ -208,8 +276,11 @@ class _SkillCardState extends State<_SkillCard> {
               runSpacing: 12.h,
               children: widget.skills
                   .map(
-                    (skill) =>
-                        _SkillBadge(text: skill, themeColor: widget.themeColor),
+                    (skill) => _SkillBadge(
+                      text: skill,
+                      themeColor: widget.themeColor,
+                      isMobile: widget.isMobile,
+                    ),
                   )
                   .toList(),
             ),
@@ -223,13 +294,21 @@ class _SkillCardState extends State<_SkillCard> {
 class _SkillBadge extends StatelessWidget {
   final String text;
   final Color themeColor;
+  final bool isMobile;
 
-  const _SkillBadge({required this.text, required this.themeColor});
+  const _SkillBadge({
+    required this.text,
+    required this.themeColor,
+    this.isMobile = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 12.w : 16.w,
+        vertical: isMobile ? 6.h : 8.h,
+      ),
       decoration: BoxDecoration(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(8.r),
@@ -243,7 +322,7 @@ class _SkillBadge extends StatelessWidget {
         text,
         style: GoogleFonts.poppins(
           color: Colors.white, // White text
-          fontSize: 12.sp,
+          fontSize: isMobile ? 10.sp : 12.sp,
           fontWeight: FontWeight.w500,
         ),
       ),
