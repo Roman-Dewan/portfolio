@@ -25,30 +25,36 @@ class ContactModal extends StatelessWidget {
           ),
         ),
         SizedBox(height: 4.h),
-        Text(
-          "roman.dewan18@gmail.com",
-          style: GoogleFonts.poppins(
-            color: Colors.white,
-            fontSize: isMobile ? 14.sp : 16.sp,
-            fontWeight: FontWeight.w500,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            "roman.dewan18@gmail.com",
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontSize: isMobile ? 14.sp : 16.sp,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ],
     );
 
-    final actionButtons = Row(
-      children: [
-        if (isMobile)
-          Expanded(child: const _CopyButton(email: "roman.dewan18@gmail.com"))
-        else
-          const _CopyButton(email: "roman.dewan18@gmail.com"),
-        SizedBox(width: 12.w),
-        if (isMobile)
-          Expanded(child: _buildSendEmailBtn())
-        else
-          _buildSendEmailBtn(),
-      ],
-    );
+    final actionButtons = isMobile
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _CopyButton(email: "roman.dewan18@gmail.com"),
+              SizedBox(height: 8.h),
+              _buildSendEmailBtn(),
+            ],
+          )
+        : Row(
+            children: [
+              const _CopyButton(email: "roman.dewan18@gmail.com"),
+              SizedBox(width: 12.w),
+              _buildSendEmailBtn(),
+            ],
+          );
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -196,13 +202,13 @@ class ContactModal extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: isMobile ? 12.h : 24.h),
 
               // Title
               RichText(
                 text: TextSpan(
                   style: GoogleFonts.poppins(
-                    fontSize: isMobile ? 32.sp : 42.sp,
+                    fontSize: isMobile ? 24.sp : 42.sp,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                     height: 1.1,
@@ -217,23 +223,23 @@ class ContactModal extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(height: 32.h),
+              SizedBox(height: isMobile ? 16.h : 32.h),
 
               // Email box
               _buildEmailBox(context),
-              SizedBox(height: 32.h),
+              SizedBox(height: isMobile ? 16.h : 32.h),
 
               // Also find me on section
               Text(
                 "ALSO FIND ME ON",
                 style: GoogleFonts.poppins(
                   color: Colors.grey.shade500,
-                  fontSize: 12.sp,
+                  fontSize: isMobile ? 10.sp : 12.sp,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.5,
                 ),
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: isMobile ? 8.h : 16.h),
 
               _SocialCard(
                 title: "GitHub",
@@ -241,32 +247,35 @@ class ContactModal extends StatelessWidget {
                 iconWidget: FaIcon(
                   FontAwesomeIcons.github,
                   color: Colors.white,
-                  size: 24.sp,
+                  size: isMobile ? 18.sp : 24.sp,
                 ),
                 url: "https://github.com/roman-dewan",
+                isMobile: isMobile,
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: isMobile ? 8.h : 12.h),
               _SocialCard(
                 title: "LinkedIn",
                 subtitle: "Connect professionally",
                 iconWidget: FaIcon(
                   FontAwesomeIcons.linkedin,
                   color: const Color(0xFF0077b5),
-                  size: 24.sp,
+                  size: isMobile ? 18.sp : 24.sp,
                 ),
                 url: "https://www.linkedin.com/in/md-roman-dewan-462a042b6/",
+                isMobile: isMobile,
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: isMobile ? 8.h : 12.h),
               _SocialCard(
                 title: "Download Resume",
                 subtitle: "PDF · Updated 2025",
                 iconWidget: Icon(
                   Icons.download_outlined,
                   color: const Color(0xFF00FF88),
-                  size: 24.sp,
+                  size: isMobile ? 18.sp : 24.sp,
                 ),
                 url:
                     "https://drive.google.com/file/d/1EDraX7FNrGdBeQcYDrwy1Ab6M6k_r0jq/view?usp=sharing",
+                isMobile: isMobile,
               ),
             ],
           ),
@@ -350,12 +359,14 @@ class _SocialCard extends StatefulWidget {
   final String subtitle;
   final Widget iconWidget;
   final String url;
+  final bool isMobile;
 
   const _SocialCard({
     required this.title,
     required this.subtitle,
     required this.iconWidget,
     required this.url,
+    this.isMobile = false,
   });
 
   @override
@@ -380,7 +391,10 @@ class _SocialCardState extends State<_SocialCard> {
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+          padding: EdgeInsets.symmetric(
+            horizontal: 20.w,
+            vertical: widget.isMobile ? 10.h : 16.h,
+          ),
           decoration: BoxDecoration(
             color: _isHovered
                 ? Colors.white.withValues(alpha: 0.05)
@@ -404,7 +418,7 @@ class _SocialCardState extends State<_SocialCard> {
                       widget.title,
                       style: GoogleFonts.poppins(
                         color: Colors.white,
-                        fontSize: 16.sp,
+                        fontSize: widget.isMobile ? 12.sp : 16.sp,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -413,13 +427,17 @@ class _SocialCardState extends State<_SocialCard> {
                       widget.subtitle,
                       style: GoogleFonts.poppins(
                         color: Colors.grey.shade500,
-                        fontSize: 14.sp,
+                        fontSize: widget.isMobile ? 10.sp : 14.sp,
                       ),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.open_in_new, color: Colors.grey.shade600, size: 18.sp),
+              Icon(
+                Icons.open_in_new,
+                color: Colors.grey.shade600,
+                size: widget.isMobile ? 14.sp : 18.sp,
+              ),
             ],
           ),
         ),
