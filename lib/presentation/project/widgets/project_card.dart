@@ -8,6 +8,7 @@ class ProjectCard extends StatefulWidget {
   final String description;
   final List<String> tags;
   final Color themeColor;
+  final bool isMobile;
 
   const ProjectCard({
     super.key,
@@ -15,6 +16,7 @@ class ProjectCard extends StatefulWidget {
     required this.description,
     required this.tags,
     required this.themeColor,
+    this.isMobile = false,
   });
 
   @override
@@ -31,7 +33,7 @@ class _ProjectCardState extends State<ProjectCard> {
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.all(32.w),
+        padding: EdgeInsets.all(widget.isMobile ? 16.w : 32.w),
         decoration: BoxDecoration(
           color: _isHovered
               ? widget.themeColor.withValues(alpha: 0.03)

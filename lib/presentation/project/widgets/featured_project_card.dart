@@ -4,7 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'project_shared.dart';
 
 class FeaturedProjectCard extends StatefulWidget {
-  const FeaturedProjectCard({super.key});
+  final bool isMobile;
+  const FeaturedProjectCard({super.key, this.isMobile = false});
 
   @override
   State<FeaturedProjectCard> createState() => _FeaturedProjectCardState();
@@ -21,7 +22,7 @@ class _FeaturedProjectCardState extends State<FeaturedProjectCard> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
-        padding: EdgeInsets.all(48.w),
+        padding: EdgeInsets.all(widget.isMobile ? 16.w : 48.w),
         decoration: BoxDecoration(
           color: _isHovered
               ? const Color(0xFF00FFFF).withValues(alpha: 0.03)
@@ -55,7 +56,7 @@ class _FeaturedProjectCardState extends State<FeaturedProjectCard> {
                     "Real-Time Chat App",
                     style: GoogleFonts.poppins(
                       color: Colors.white,
-                      fontSize: 32.sp,
+                      fontSize: widget.isMobile ? 20.sp : 32.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -64,27 +65,8 @@ class _FeaturedProjectCardState extends State<FeaturedProjectCard> {
                     "Production-grade messaging application with real-time sync, push notifications, media sharing, and end-to-end encrypted conversations built entirely in Flutter.",
                     style: GoogleFonts.poppins(
                       color: Colors.grey.shade400,
-                      fontSize: 14.sp,
+                      fontSize: widget.isMobile ? 12.sp : 14.sp,
                       height: 1.6,
-                    ),
-                  ),
-                  SizedBox(height: 24.h),
-                  Text(
-                    "ROLE",
-                    style: GoogleFonts.poppins(
-                      color: Colors.grey.shade600,
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    "Lead Flutter Developer",
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   SizedBox(height: 32.h),
@@ -104,8 +86,10 @@ class _FeaturedProjectCardState extends State<FeaturedProjectCard> {
                 ],
               ),
             ),
-            SizedBox(width: 48.w),
-            Expanded(flex: 4, child: _buildIllustration()),
+            if (!widget.isMobile) ...[
+              SizedBox(width: 48.w),
+              Expanded(flex: 4, child: _buildIllustration()),
+            ],
           ],
         ),
       ),
