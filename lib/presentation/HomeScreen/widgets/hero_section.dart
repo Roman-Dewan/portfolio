@@ -12,7 +12,15 @@ class HeroSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ResponsiveLayout(
-      mobile: const SizedBox(), // Placeholder for future mobile version
+      mobile: Padding(
+        padding: EdgeInsets.only(
+          left: 24.w,
+          right: 24.w,
+          bottom: 24.h,
+          top: 8.h,
+        ),
+        child: HeroTextContent(onViewMyWorkTap: onViewMyWorkTap),
+      ),
       desktop: Padding(
         padding: EdgeInsets.symmetric(horizontal: 200.w, vertical: 48.h),
         child: Row(

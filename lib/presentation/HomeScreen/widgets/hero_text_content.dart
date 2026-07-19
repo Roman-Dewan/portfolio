@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:roman_portfolio/core/responsive/responsive_layout.dart';
 import 'package:roman_portfolio/widgets/contact_modal.dart';
 
 import 'package:url_launcher/url_launcher.dart';
@@ -12,6 +13,8 @@ class HeroTextContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = ResponsiveLayout.isMobile(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -55,7 +58,7 @@ class HeroTextContent extends StatelessWidget {
         Text(
           'Building mobile\nexperiences',
           style: GoogleFonts.poppins(
-            fontSize: 64.sp,
+            fontSize: isMobile ? 40.sp : 64.sp,
             fontWeight: FontWeight.w800,
             height: 1.1,
             letterSpacing: -1.5,
@@ -64,7 +67,7 @@ class HeroTextContent extends StatelessWidget {
         RichText(
           text: TextSpan(
             style: GoogleFonts.poppins(
-              fontSize: 64.sp,
+              fontSize: isMobile ? 40.sp : 64.sp,
               fontWeight: FontWeight.w800,
               height: 1.1,
               letterSpacing: -1.5,
@@ -85,11 +88,11 @@ class HeroTextContent extends StatelessWidget {
 
         // Sub-headline
         SizedBox(
-          width: 500.w,
+          width: isMobile ? double.infinity : 500.w,
           child: RichText(
             text: TextSpan(
               style: GoogleFonts.poppins(
-                fontSize: 16.sp,
+                fontSize: isMobile ? 14.sp : 16.sp,
                 color: Colors.grey.shade400,
                 height: 1.5,
               ),
@@ -115,8 +118,12 @@ class HeroTextContent extends StatelessWidget {
         // Action Buttons
         Row(
           children: [
-            _PrimaryButton(text: 'View My Work', onTap: onViewMyWorkTap),
-            SizedBox(width: 24.w),
+            _PrimaryButton(
+              text: 'View My Work',
+              onTap: onViewMyWorkTap,
+              isMobile: isMobile,
+            ),
+            SizedBox(width: isMobile ? 12.w : 24.w),
             _SecondaryButton(
               text: 'Get In Touch',
               onTap: () {
@@ -125,10 +132,11 @@ class HeroTextContent extends StatelessWidget {
                   builder: (context) => const ContactModal(),
                 );
               },
+              isMobile: isMobile,
             ),
           ],
         ),
-        SizedBox(height: 64.h),
+        SizedBox(height: isMobile ? 32.h : 64.h),
 
         // Social Links
         Row(
@@ -203,8 +211,13 @@ class _HoverSocialLinkState extends State<_HoverSocialLink> {
 class _PrimaryButton extends StatefulWidget {
   final String text;
   final VoidCallback onTap;
+  final bool isMobile;
 
-  const _PrimaryButton({required this.text, required this.onTap});
+  const _PrimaryButton({
+    required this.text,
+    required this.onTap,
+    this.isMobile = false,
+  });
 
   @override
   State<_PrimaryButton> createState() => _PrimaryButtonState();
@@ -223,7 +236,10 @@ class _PrimaryButtonState extends State<_PrimaryButton> {
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
+          padding: EdgeInsets.symmetric(
+            horizontal: widget.isMobile ? 16.w : 32.w,
+            vertical: widget.isMobile ? 12.h : 16.h,
+          ),
           decoration: BoxDecoration(
             color: _isHovered ? Colors.white : const Color(0xFF00FFFF),
             borderRadius: BorderRadius.circular(8.r),
@@ -244,11 +260,15 @@ class _PrimaryButtonState extends State<_PrimaryButton> {
                 style: TextStyle(
                   color: Colors.black,
                   fontWeight: FontWeight.bold,
-                  fontSize: 16.sp,
+                  fontSize: widget.isMobile ? 12.sp : 16.sp,
                 ),
               ),
-              SizedBox(width: 8.w),
-              Icon(Icons.arrow_forward, color: Colors.black, size: 20.sp),
+              SizedBox(width: widget.isMobile ? 4.w : 8.w),
+              Icon(
+                Icons.arrow_forward,
+                color: Colors.black,
+                size: widget.isMobile ? 16.sp : 20.sp,
+              ),
             ],
           ),
         ),
@@ -260,8 +280,13 @@ class _PrimaryButtonState extends State<_PrimaryButton> {
 class _SecondaryButton extends StatefulWidget {
   final String text;
   final VoidCallback onTap;
+  final bool isMobile;
 
-  const _SecondaryButton({required this.text, required this.onTap});
+  const _SecondaryButton({
+    required this.text,
+    required this.onTap,
+    this.isMobile = false,
+  });
 
   @override
   State<_SecondaryButton> createState() => _SecondaryButtonState();
@@ -280,7 +305,10 @@ class _SecondaryButtonState extends State<_SecondaryButton> {
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
+          padding: EdgeInsets.symmetric(
+            horizontal: widget.isMobile ? 16.w : 32.w,
+            vertical: widget.isMobile ? 12.h : 16.h,
+          ),
           decoration: BoxDecoration(
             color: _isHovered
                 ? const Color(0xFF00FFFF).withValues(alpha: 0.1)
@@ -299,14 +327,14 @@ class _SecondaryButtonState extends State<_SecondaryButton> {
                 style: TextStyle(
                   color: _isHovered ? const Color(0xFF00FFFF) : Colors.white,
                   fontWeight: FontWeight.bold,
-                  fontSize: 16.sp,
+                  fontSize: widget.isMobile ? 12.sp : 16.sp,
                 ),
               ),
-              SizedBox(width: 8.w),
+              SizedBox(width: widget.isMobile ? 4.w : 8.w),
               Icon(
                 Icons.arrow_outward,
                 color: _isHovered ? const Color(0xFF00FFFF) : Colors.white,
-                size: 20.sp,
+                size: widget.isMobile ? 16.sp : 20.sp,
               ),
             ],
           ),

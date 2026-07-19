@@ -6,6 +6,7 @@ import 'package:roman_portfolio/presentation/skills/skills_screen.dart';
 import 'package:roman_portfolio/presentation/contact/contact_screen.dart';
 import 'widgets/custom_app_bar.dart';
 import 'widgets/hero_section.dart';
+import 'package:roman_portfolio/core/responsive/responsive_layout.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -161,10 +162,14 @@ class _HomeScreenState extends State<HomeScreen> {
               controller: _scrollController,
               child: Column(
                 children: [
-                  SizedBox(height: 100.h), // Offset for floating app bar
+                  SizedBox(
+                    height: ResponsiveLayout.isMobile(context) ? 40.h : 100.h,
+                  ), // Offset for floating app bar
                   SizedBox(
                     key: _sectionKeys['Home'],
-                    child: HeroSection(onViewMyWorkTap: () => _scrollToSection('Projects')),
+                    child: HeroSection(
+                      onViewMyWorkTap: () => _scrollToSection('Projects'),
+                    ),
                   ),
                   SizedBox(
                     key: _sectionKeys['About'],

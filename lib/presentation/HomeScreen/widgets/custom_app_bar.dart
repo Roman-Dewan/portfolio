@@ -28,7 +28,7 @@ class CustomAppBar extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       color: isScrolled ? const Color(0xFF050B14) : Colors.transparent,
-      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -41,15 +41,39 @@ class CustomAppBar extends StatelessWidget {
                 '< RD />',
                 style: GoogleFonts.poppins(
                   color: const Color(0xFF00FFFF),
-                  fontSize: 20.sp,
+                  fontSize: 12.sp, // Made even smaller
                   fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
+                  letterSpacing: 1.0,
                 ),
               ),
             ),
           ),
-          // Menu Icon
-          Icon(Icons.menu, color: Colors.white, size: 28.sp),
+          // Navigation Links
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildMobileNavLink('Home', isActive: activeSection == 'Home'),
+                _buildMobileNavLink(
+                  'About',
+                  isActive: activeSection == 'About',
+                ),
+                _buildMobileNavLink(
+                  'Skills',
+                  isActive: activeSection == 'Skills',
+                ),
+                _buildMobileNavLink(
+                  'Projects',
+                  isActive: activeSection == 'Projects',
+                ),
+                _buildMobileNavLink(
+                  'Contact',
+                  isActive: activeSection == 'Contact',
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -172,6 +196,33 @@ class CustomAppBar extends StatelessWidget {
               color: isActive ? const Color(0xFF00FFFF) : Colors.grey.shade400,
               fontWeight: isActive ? FontWeight.w500 : FontWeight.w400,
               fontSize: 14.sp,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileNavLink(String title, {bool isActive = false}) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => onNavTap?.call(title),
+        child: Container(
+          margin: EdgeInsets.symmetric(horizontal: 2.w),
+          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
+          decoration: isActive
+              ? BoxDecoration(
+                  color: const Color(0xFF00FFFF).withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(16.r),
+                )
+              : null,
+          child: Text(
+            title,
+            style: GoogleFonts.poppins(
+              color: isActive ? const Color(0xFF00FFFF) : Colors.grey.shade400,
+              fontWeight: isActive ? FontWeight.w500 : FontWeight.w400,
+              fontSize: 10.sp, // Smaller text to fit one line
             ),
           ),
         ),
