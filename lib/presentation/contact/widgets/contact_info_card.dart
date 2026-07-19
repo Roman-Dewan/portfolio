@@ -7,12 +7,14 @@ class ContactInfoCard extends StatefulWidget {
   final String title;
   final String value;
   final String? url;
+  final bool isMobile;
 
   const ContactInfoCard({
     super.key,
     required this.title,
     required this.value,
     this.url,
+    this.isMobile = false,
   });
 
   @override
@@ -43,7 +45,7 @@ class _ContactInfoCardState extends State<ContactInfoCard> {
         onTap: _launchUrl,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          width: 220.w, // Fixed width or flexible depending on parent
+          width: widget.isMobile ? double.infinity : 220.w,
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 24.h),
           decoration: BoxDecoration(
             color: _isHovered

@@ -13,14 +13,24 @@ class ContactScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ResponsiveLayout(
-      mobile: const SizedBox.shrink(),
+      mobile: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 48.h),
+            color: const Color(0xFF050B14),
+            child: _buildContent(context, isMobile: true),
+          ),
+          const Footer(),
+        ],
+      ),
       desktop: Column(
         children: [
           Container(
             width: double.infinity,
             padding: EdgeInsets.symmetric(horizontal: 200.w, vertical: 120.h),
             color: const Color(0xFF050B14),
-            child: _buildContent(context),
+            child: _buildContent(context, isMobile: false),
           ),
           const Footer(),
         ],
@@ -28,16 +38,16 @@ class ContactScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildContent(BuildContext context) {
+  Widget _buildContent(BuildContext context, {bool isMobile = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionTagName(title: "GET IN TOUCH"),
-        SizedBox(height: 24.h),
+        SizedBox(height: isMobile ? 16.h : 24.h),
         RichText(
           text: TextSpan(
             style: GoogleFonts.poppins(
-              fontSize: 64.sp,
+              fontSize: isMobile ? 40.sp : 64.sp,
               fontWeight: FontWeight.w800,
               height: 1.1,
               letterSpacing: -1.5,
@@ -54,12 +64,12 @@ class ContactScreen extends StatelessWidget {
         ),
         SizedBox(height: 24.h),
         SizedBox(
-          width: 600.w,
+          width: isMobile ? double.infinity : 600.w,
           child: Text(
             "Let's create something useful, scalable, and beautifully engineered. I'm currently open to new opportunities and collaborations.",
             style: GoogleFonts.poppins(
               color: Colors.grey.shade400,
-              fontSize: 16.sp,
+              fontSize: isMobile ? 14.sp : 16.sp,
               fontWeight: FontWeight.w400,
               height: 1.6,
             ),
@@ -67,34 +77,72 @@ class ContactScreen extends StatelessWidget {
         ),
         SizedBox(height: 48.h),
         _buildSayHelloButton(),
-        SizedBox(height: 80.h),
-        Wrap(
-          spacing: 16.w,
-          runSpacing: 16.h,
-          children: const [
-            ContactInfoCard(
-              title: "EMAIL",
-              value: "roman.dewan18@gmail.com",
-              url: "https://mail.google.com/mail/?view=cm&fs=1&to=roman.dewan18@gmail.com",
-            ),
-            ContactInfoCard(
-              title: "GITHUB",
-              value: "roman-dewan",
-              url: "https://github.com/roman-dewan",
-            ),
-            ContactInfoCard(
-              title: "LINKEDIN",
-              value: "roman-dewan",
-              url: "https://www.linkedin.com/in/md-roman-dewan-462a042b6/",
-            ),
-            ContactInfoCard(
-              title: "RESUME",
-              value: "Download PDF",
-              url:
-                  "https://drive.google.com/file/d/1EDraX7FNrGdBeQcYDrwy1Ab6M6k_r0jq/view?usp=sharing",
-            ),
-          ],
-        ),
+        SizedBox(height: isMobile ? 48.h : 80.h),
+        isMobile
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const ContactInfoCard(
+                    title: "EMAIL",
+                    value: "roman.dewan18@gmail.com",
+                    url:
+                        "https://mail.google.com/mail/?view=cm&fs=1&to=roman.dewan18@gmail.com",
+                    isMobile: true,
+                  ),
+                  SizedBox(height: 16.h),
+                  const ContactInfoCard(
+                    title: "GITHUB",
+                    value: "roman-dewan",
+                    url: "https://github.com/roman-dewan",
+                    isMobile: true,
+                  ),
+                  SizedBox(height: 16.h),
+                  const ContactInfoCard(
+                    title: "LINKEDIN",
+                    value: "roman-dewan",
+                    url:
+                        "https://www.linkedin.com/in/md-roman-dewan-462a042b6/",
+                    isMobile: true,
+                  ),
+                  SizedBox(height: 16.h),
+                  const ContactInfoCard(
+                    title: "RESUME",
+                    value: "Download PDF",
+                    url:
+                        "https://drive.google.com/file/d/1EDraX7FNrGdBeQcYDrwy1Ab6M6k_r0jq/view?usp=sharing",
+                    isMobile: true,
+                  ),
+                ],
+              )
+            : Wrap(
+                spacing: 16.w,
+                runSpacing: 16.h,
+                children: const [
+                  ContactInfoCard(
+                    title: "EMAIL",
+                    value: "roman.dewan18@gmail.com",
+                    url:
+                        "https://mail.google.com/mail/?view=cm&fs=1&to=roman.dewan18@gmail.com",
+                  ),
+                  ContactInfoCard(
+                    title: "GITHUB",
+                    value: "roman-dewan",
+                    url: "https://github.com/roman-dewan",
+                  ),
+                  ContactInfoCard(
+                    title: "LINKEDIN",
+                    value: "roman-dewan",
+                    url:
+                        "https://www.linkedin.com/in/md-roman-dewan-462a042b6/",
+                  ),
+                  ContactInfoCard(
+                    title: "RESUME",
+                    value: "Download PDF",
+                    url:
+                        "https://drive.google.com/file/d/1EDraX7FNrGdBeQcYDrwy1Ab6M6k_r0jq/view?usp=sharing",
+                  ),
+                ],
+              ),
       ],
     );
   }
