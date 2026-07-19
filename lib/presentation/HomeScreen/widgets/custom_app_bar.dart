@@ -33,13 +33,19 @@ class CustomAppBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // Logo
-          Text(
-            '< RD />',
-            style: GoogleFonts.poppins(
-              color: const Color(0xFF00FFFF),
-              fontSize: 20.sp,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.2,
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: () => onNavTap?.call('Home'),
+              child: Text(
+                '< RD />',
+                style: GoogleFonts.poppins(
+                  color: const Color(0xFF00FFFF),
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                ),
+              ),
             ),
           ),
           // Menu Icon
@@ -58,13 +64,19 @@ class CustomAppBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // Logo
-          Text(
-            '< RD />',
-            style: GoogleFonts.poppins(
-              color: const Color(0xFF00FFFF),
-              fontSize: 20.sp,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.2,
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: () => onNavTap?.call('Home'),
+              child: Text(
+                '< RD />',
+                style: GoogleFonts.poppins(
+                  color: const Color(0xFF00FFFF),
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                ),
+              ),
             ),
           ),
 
