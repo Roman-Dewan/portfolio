@@ -1,14 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:roman_portfolio/widgets/blinking_dot.dart';
 
 class SectionTagName extends StatelessWidget {
   final String title;
 
-  const SectionTagName({
-    super.key,
-    required this.title,
-  });
+  const SectionTagName({super.key, required this.title});
 
   @override
   Widget build(BuildContext context) {
