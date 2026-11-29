@@ -1,30 +1,44 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:roman_portfolio/core/responsive/responsive_layout.dart';
+import 'package:roman_portfolio/core/utils/link_launcher.dart';
+import 'package:roman_portfolio/widgets/blinking_dot.dart';
 import 'package:roman_portfolio/widgets/contact_modal.dart';
-
-import 'package:url_launcher/url_launcher.dart';
+import 'package:roman_portfolio/widgets/hover_effects.dart';
 
 class HeroTextContent extends StatelessWidget {
+  static const String resumeUrl =
+      'https://drive.google.com/drive/folders/1DKI22wkGIax23KDr8Pd-V0AIpM2Jz6u_?usp=sharing';
+
   final VoidCallback onViewMyWorkTap;
 
   const HeroTextContent({super.key, required this.onViewMyWorkTap});
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = ResponsiveLayout.isMobile(context);
+    final double headlineSize = ResponsiveLayout.value<double>(
+      context,
+      mobile: 36,
+      tablet: 46,
+      desktop: 58,
+    );
+    final double bodySize = ResponsiveLayout.value<double>(
+      context,
+      mobile: 14.5,
+      tablet: 15.5,
+      desktop: 16.5,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // Available for opportunities badge
+        // Role & availability pill
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: const Color(0xFF004444).withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(20.r),
+            color: const Color(0xFF004444).withValues(alpha: 0.35),
+            borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: const Color(0xFF00FFFF).withValues(alpha: 0.3),
             ),
@@ -32,45 +46,41 @@ class HeroTextContent extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 8.w,
-                height: 8.w,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF00FF00), // Green dot
-                  shape: BoxShape.circle,
-                ),
-              ),
-              SizedBox(width: 8.w),
-              Text(
-                'Available for opportunities',
-                style: TextStyle(
-                  color: const Color(0xFF00FF00),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12.sp,
+              const BlinkingDot(color: Color(0xFF00FF88), size: 8),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Flutter Developer @ Eon Systems',
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF00FF88),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12.5,
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        SizedBox(height: 24.h),
+        const SizedBox(height: 24),
 
         // Main Headline
         Text(
-          'Building mobile\nexperiences',
+          'Building scalable\nmobile apps',
           style: GoogleFonts.poppins(
-            fontSize: isMobile ? 40.sp : 64.sp,
+            fontSize: headlineSize,
             fontWeight: FontWeight.w800,
-            height: 1.1,
-            letterSpacing: -1.5,
+            height: 1.08,
+            letterSpacing: -1.4,
+            color: Colors.white,
           ),
         ),
         RichText(
           text: TextSpan(
             style: GoogleFonts.poppins(
-              fontSize: isMobile ? 40.sp : 64.sp,
+              fontSize: headlineSize,
               fontWeight: FontWeight.w800,
-              height: 1.1,
-              letterSpacing: -1.5,
+              height: 1.08,
+              letterSpacing: -1.4,
             ),
             children: const [
               TextSpan(
@@ -84,17 +94,17 @@ class HeroTextContent extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: 24.h),
+        const SizedBox(height: 22),
 
         // Sub-headline
-        SizedBox(
-          width: isMobile ? double.infinity : 500.w,
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
           child: RichText(
             text: TextSpan(
               style: GoogleFonts.poppins(
-                fontSize: isMobile ? 14.sp : 16.sp,
+                fontSize: bodySize,
                 color: Colors.grey.shade400,
-                height: 1.5,
+                height: 1.65,
               ),
               children: const [
                 TextSpan(text: "I'm "),
@@ -102,64 +112,81 @@ class HeroTextContent extends StatelessWidget {
                   text: 'Md. Roman Dewan',
                   style: TextStyle(
                     color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 TextSpan(
                   text:
-                      ', a Flutter Developer focused on building scalable, beautiful, and production-ready mobile applications.',
+                      ', a Flutter Developer building production restaurant POS suites (20+ branches), field-force automation (350+ agents), offline-first architectures, and published ',
                 ),
+                TextSpan(
+                  text: 'pub.dev',
+                  style: TextStyle(
+                    color: Color(0xFF00FFFF),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                TextSpan(text: ' packages.'),
               ],
             ),
           ),
         ),
-        SizedBox(height: 48.h),
+        const SizedBox(height: 36),
 
-        // Action Buttons
-        Row(
+        // Action Buttons (Wrap prevents narrow viewport overflow)
+        Wrap(
+          spacing: 14,
+          runSpacing: 12,
           children: [
-            _PrimaryButton(
-              text: 'View My Work',
+            HoverActionButton(
+              label: 'View My Work',
+              icon: Icons.arrow_forward_rounded,
               onTap: onViewMyWorkTap,
-              isMobile: isMobile,
+              primary: true,
             ),
-            SizedBox(width: isMobile ? 12.w : 24.w),
-            _SecondaryButton(
-              text: 'Get In Touch',
+            HoverActionButton(
+              label: 'Get In Touch',
+              icon: Icons.arrow_outward_rounded,
               onTap: () {
                 showDialog(
                   context: context,
                   builder: (context) => const ContactModal(),
                 );
               },
-              isMobile: isMobile,
+              primary: false,
             ),
           ],
         ),
-        SizedBox(height: isMobile ? 32.h : 64.h),
+        const SizedBox(height: 36),
 
         // Social Links
-        Row(
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 10,
           children: [
             Text(
               'FIND ME ON',
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 12.sp,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 2,
+              style: GoogleFonts.poppins(
+                color: Colors.grey.shade500,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.8,
               ),
             ),
-            SizedBox(width: 16.w),
-            _HoverSocialLink(
+            const _HoverSocialLink(
               title: 'GitHub',
-              url: 'https://github.com/roman-dewan',
+              url: 'https://github.com/Roman-Dewan',
             ),
-            SizedBox(width: 16.w),
-            _HoverSocialLink(
+            const _HoverSocialLink(
               title: 'LinkedIn',
               url: 'https://www.linkedin.com/in/md-roman-dewan-462a042b6/',
             ),
+            const _HoverSocialLink(
+              title: 'pub.dev (netly)',
+              url: 'https://pub.dev/packages/netly',
+            ),
+            const _HoverSocialLink(title: 'Resume', url: resumeUrl),
           ],
         ),
       ],
@@ -184,159 +211,33 @@ class _HoverSocialLinkState extends State<_HoverSocialLink> {
   Widget build(BuildContext context) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
+      opaque: true,
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
-        onTap: () async {
-          final uri = Uri.parse(widget.url);
-          if (await canLaunchUrl(uri)) {
-            await launchUrl(uri);
-          }
-        },
-        child: AnimatedDefaultTextStyle(
-          duration: const Duration(milliseconds: 200),
-          style: TextStyle(
-            color: _isHovered ? const Color(0xFF00FFFF) : Colors.white,
-            fontWeight: FontWeight.w600,
-            decoration: TextDecoration.underline,
-            decorationColor: _isHovered ? const Color(0xFF00FFFF) : Colors.grey,
-          ),
-          child: Text(widget.title),
-        ),
-      ),
-    );
-  }
-}
-
-class _PrimaryButton extends StatefulWidget {
-  final String text;
-  final VoidCallback onTap;
-  final bool isMobile;
-
-  const _PrimaryButton({
-    required this.text,
-    required this.onTap,
-    this.isMobile = false,
-  });
-
-  @override
-  State<_PrimaryButton> createState() => _PrimaryButtonState();
-}
-
-class _PrimaryButtonState extends State<_PrimaryButton> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
+        behavior: HitTestBehavior.opaque,
+        onTap: () => launchExternalUrl(widget.url),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(
-            horizontal: widget.isMobile ? 16.w : 32.w,
-            vertical: widget.isMobile ? 12.h : 16.h,
-          ),
-          decoration: BoxDecoration(
-            color: _isHovered ? Colors.white : const Color(0xFF00FFFF),
-            borderRadius: BorderRadius.circular(8.r),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(
-                  0xFF00FFFF,
-                ).withValues(alpha: _isHovered ? 0.6 : 0.3),
-                blurRadius: _isHovered ? 30 : 20,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Text(
-                widget.text,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold,
-                  fontSize: widget.isMobile ? 12.sp : 16.sp,
-                ),
-              ),
-              SizedBox(width: widget.isMobile ? 4.w : 8.w),
-              Icon(
-                Icons.arrow_forward,
-                color: Colors.black,
-                size: widget.isMobile ? 16.sp : 20.sp,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SecondaryButton extends StatefulWidget {
-  final String text;
-  final VoidCallback onTap;
-  final bool isMobile;
-
-  const _SecondaryButton({
-    required this.text,
-    required this.onTap,
-    this.isMobile = false,
-  });
-
-  @override
-  State<_SecondaryButton> createState() => _SecondaryButtonState();
-}
-
-class _SecondaryButtonState extends State<_SecondaryButton> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(
-            horizontal: widget.isMobile ? 16.w : 32.w,
-            vertical: widget.isMobile ? 12.h : 16.h,
-          ),
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
             color: _isHovered
                 ? const Color(0xFF00FFFF).withValues(alpha: 0.1)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(8.r),
+                : Colors.white.withValues(alpha: 0.03),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: _isHovered
-                  ? const Color(0xFF00FFFF)
-                  : Colors.grey.shade800,
+                  ? const Color(0xFF00FFFF).withValues(alpha: 0.5)
+                  : Colors.white.withValues(alpha: 0.08),
             ),
           ),
-          child: Row(
-            children: [
-              Text(
-                widget.text,
-                style: TextStyle(
-                  color: _isHovered ? const Color(0xFF00FFFF) : Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: widget.isMobile ? 12.sp : 16.sp,
-                ),
-              ),
-              SizedBox(width: widget.isMobile ? 4.w : 8.w),
-              Icon(
-                Icons.arrow_outward,
-                color: _isHovered ? const Color(0xFF00FFFF) : Colors.white,
-                size: widget.isMobile ? 16.sp : 20.sp,
-              ),
-            ],
+          child: Text(
+            widget.title,
+            style: GoogleFonts.poppins(
+              color: _isHovered ? const Color(0xFF00FFFF) : Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ),

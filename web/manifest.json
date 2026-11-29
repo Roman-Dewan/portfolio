@@ -1,12 +1,12 @@
 {
-    "name": "roman_portfolio",
-    "short_name": "roman_portfolio",
+    "name": "Md. Roman Dewan - Flutter Developer",
+    "short_name": "Roman Dewan",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#050B14",
+    "theme_color": "#00FFFF",
+    "description": "Portfolio of Md. Roman Dewan, a Flutter Developer building scalable mobile apps, POS systems, and pub.dev packages.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:roman_portfolio/core/responsive/responsive_layout.dart';
-import 'hero_text_content.dart';
 import 'app_mockup_display.dart';
+import 'hero_text_content.dart';
 
 class HeroSection extends StatelessWidget {
   final VoidCallback onViewMyWorkTap;
@@ -11,30 +10,53 @@ class HeroSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ResponsiveLayout(
-      mobile: Padding(
-        padding: EdgeInsets.only(
-          left: 24.w,
-          right: 24.w,
-          bottom: 24.h,
-          top: 8.h,
-        ),
-        child: HeroTextContent(onViewMyWorkTap: onViewMyWorkTap),
+    return SectionContainer(
+      verticalPadding: ResponsiveLayout.value<double>(
+        context,
+        mobile: 28,
+        tablet: 44,
+        desktop: 56,
       ),
-      desktop: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 200.w, vertical: 48.h),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: ResponsiveLayout(
+        mobile: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            HeroTextContent(onViewMyWorkTap: onViewMyWorkTap),
+            const SizedBox(height: 36),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 420),
+                child: const AppMockupDisplay(),
+              ),
+            ),
+          ],
+        ),
+        tablet: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Left side: Text Content
             Expanded(
-              flex: 1,
+              flex: 6,
               child: HeroTextContent(onViewMyWorkTap: onViewMyWorkTap),
             ),
-
-            // Right side: App Mockup
-            Expanded(flex: 1, child: AppMockupDisplay()),
+            const SizedBox(width: 28),
+            Expanded(
+              flex: 5,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 500),
+                child: const AppMockupDisplay(),
+              ),
+            ),
+          ],
+        ),
+        desktop: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              flex: 6,
+              child: HeroTextContent(onViewMyWorkTap: onViewMyWorkTap),
+            ),
+            const SizedBox(width: 48),
+            const Expanded(flex: 5, child: AppMockupDisplay()),
           ],
         ),
       ),

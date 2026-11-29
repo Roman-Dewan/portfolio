@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:roman_portfolio/widgets/blinking_dot.dart';
 
 class SectionTagName extends StatelessWidget {
@@ -13,14 +13,16 @@ class SectionTagName extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const BlinkingDot(),
-        SizedBox(width: 8.w),
-        Text(
-          title,
-          style: TextStyle(
-            color: const Color(0xFF00FFFF),
-            fontSize: 12.sp,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.5,
+        const SizedBox(width: 10),
+        Flexible(
+          child: Text(
+            title.toUpperCase(),
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF00FFFF),
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.8,
+            ),
           ),
         ),
       ],

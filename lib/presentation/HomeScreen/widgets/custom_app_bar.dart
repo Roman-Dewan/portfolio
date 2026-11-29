@@ -1,201 +1,75 @@
+import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:roman_portfolio/core/responsive/responsive_layout.dart';
+import 'package:roman_portfolio/widgets/blinking_dot.dart';
 import 'package:roman_portfolio/widgets/contact_modal.dart';
 
+/// Top navigation bar that shows pill navigation on wide viewports
+/// and collapses cleanly into a compact bar + drawer trigger on mobile/tablet.
 class CustomAppBar extends StatelessWidget {
+  static const List<String> navItems = [
+    'Home',
+    'About',
+    'Experience',
+    'Skills',
+    'Projects',
+    'Contact',
+  ];
+
   final bool isScrolled;
   final String activeSection;
-  final Function(String)? onNavTap;
+  final ValueChanged<String>? onNavTap;
+  final VoidCallback? onMenuTap;
 
   const CustomAppBar({
     super.key,
     this.isScrolled = false,
     this.activeSection = 'Home',
     this.onNavTap,
+    this.onMenuTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return ResponsiveLayout(
-      mobile: _buildMobileAppBar(context),
-      desktop: _buildDesktopAppBar(context),
+    final bool compact = ResponsiveLayout.isCompactNav(context);
+    final double horizontalPad = ResponsiveLayout.horizontalPaddingForWidth(
+      MediaQuery.sizeOf(context).width,
     );
-  }
 
-  Widget _buildMobileAppBar(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      color: isScrolled ? const Color(0xFF050B14) : Colors.transparent,
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Logo
-          MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: () => onNavTap?.call('Home'),
-              child: Text(
-                '< RD />',
-                style: GoogleFonts.poppins(
-                  color: const Color(0xFF00FFFF),
-                  fontSize: 12.sp, // Made even smaller
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.0,
-                ),
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(
+          sigmaX: isScrolled ? 14 : 0,
+          sigmaY: isScrolled ? 14 : 0,
+        ),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPad,
+            vertical: compact ? 12 : 16,
+          ),
+          decoration: BoxDecoration(
+            color: isScrolled
+                ? const Color(0xFF050B14).withValues(alpha: 0.84)
+                : Colors.transparent,
+            border: Border(
+              bottom: BorderSide(
+                color: isScrolled
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.transparent,
               ),
             ),
           ),
-          // Navigation Links
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildMobileNavLink('Home', isActive: activeSection == 'Home'),
-                _buildMobileNavLink(
-                  'About',
-                  isActive: activeSection == 'About',
-                ),
-                _buildMobileNavLink(
-                  'Skills',
-                  isActive: activeSection == 'Skills',
-                ),
-                _buildMobileNavLink(
-                  'Projects',
-                  isActive: activeSection == 'Projects',
-                ),
-                _buildMobileNavLink(
-                  'Contact',
-                  isActive: activeSection == 'Contact',
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDesktopAppBar(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      color: isScrolled ? const Color(0xFF050B14) : Colors.transparent,
-      padding: EdgeInsets.symmetric(horizontal: 200.w, vertical: 24.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Logo
-          MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: () => onNavTap?.call('Home'),
-              child: Text(
-                '< RD />',
-                style: GoogleFonts.poppins(
-                  color: const Color(0xFF00FFFF),
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
-                ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: ResponsiveLayout.maxContentWidth,
               ),
-            ),
-          ),
-
-          // Navigation Links Container
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(
-                alpha: 0.03,
-              ), // Subtle background without border
-              borderRadius: BorderRadius.circular(30.r),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildNavLink('Home', isActive: activeSection == 'Home'),
-                _buildNavLink('About', isActive: activeSection == 'About'),
-                _buildNavLink('Skills', isActive: activeSection == 'Skills'),
-                _buildNavLink(
-                  'Projects',
-                  isActive: activeSection == 'Projects',
-                ),
-                _buildNavLink('Contact', isActive: activeSection == 'Contact'),
-              ],
-            ),
-          ),
-
-          // Hire Me Button
-          MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (context) => const ContactModal(),
-                );
-              },
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-                decoration: BoxDecoration(
-                  color: const Color(
-                    0xFF00FFFF,
-                  ).withValues(alpha: 0.08), // Dark cyan pill background
-                  borderRadius: BorderRadius.circular(30.r),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 6.w,
-                      height: 6.w,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF00FFFF),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Text(
-                      'Hire Me',
-                      style: GoogleFonts.poppins(
-                        color: const Color(0xFF00FFFF),
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14.sp,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNavLink(String title, {bool isActive = false}) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: () => onNavTap?.call(title),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-          decoration: isActive
-              ? BoxDecoration(
-                  color: const Color(
-                    0xFF00FFFF,
-                  ).withValues(alpha: 0.08), // Match active item to button bg
-                  borderRadius: BorderRadius.circular(30.r),
-                )
-              : null,
-          child: Text(
-            title,
-            style: GoogleFonts.poppins(
-              color: isActive ? const Color(0xFF00FFFF) : Colors.grey.shade400,
-              fontWeight: isActive ? FontWeight.w500 : FontWeight.w400,
-              fontSize: 14.sp,
+              child: compact
+                  ? _buildCompactBar(context)
+                  : _buildDesktopBar(context),
             ),
           ),
         ),
@@ -203,27 +77,290 @@ class CustomAppBar extends StatelessWidget {
     );
   }
 
-  Widget _buildMobileNavLink(String title, {bool isActive = false}) {
+  Widget _buildCompactBar(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _LogoButton(onTap: () => onNavTap?.call('Home'), fontSize: 17),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _HireMeButton(
+              compact: true,
+              onTap: () => _openContactModal(context),
+            ),
+            const SizedBox(width: 10),
+            _MenuTriggerButton(onTap: onMenuTap),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktopBar(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _LogoButton(onTap: () => onNavTap?.call('Home'), fontSize: 20),
+        const SizedBox(width: 16),
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: navItems
+                    .map(
+                      (item) => _NavLinkItem(
+                        title: item,
+                        isActive: activeSection == item,
+                        onTap: () => onNavTap?.call(item),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 16),
+        _HireMeButton(compact: false, onTap: () => _openContactModal(context)),
+      ],
+    );
+  }
+
+  void _openContactModal(BuildContext context) {
+    showDialog(context: context, builder: (context) => const ContactModal());
+  }
+}
+
+class _LogoButton extends StatefulWidget {
+  final VoidCallback onTap;
+  final double fontSize;
+
+  const _LogoButton({required this.onTap, required this.fontSize});
+
+  @override
+  State<_LogoButton> createState() => _LogoButtonState();
+}
+
+class _LogoButtonState extends State<_LogoButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
+      opaque: true,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
-        onTap: () => onNavTap?.call(title),
-        child: Container(
-          margin: EdgeInsets.symmetric(horizontal: 2.w),
-          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
-          decoration: isActive
-              ? BoxDecoration(
-                  color: const Color(0xFF00FFFF).withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(16.r),
-                )
-              : null,
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          duration: const Duration(milliseconds: 180),
+          scale: _isHovered ? 1.05 : 1.0,
           child: Text(
-            title,
+            '< RD />',
             style: GoogleFonts.poppins(
-              color: isActive ? const Color(0xFF00FFFF) : Colors.grey.shade400,
-              fontWeight: isActive ? FontWeight.w500 : FontWeight.w400,
-              fontSize: 10.sp, // Smaller text to fit one line
+              color: _isHovered ? Colors.white : const Color(0xFF00FFFF),
+              fontSize: widget.fontSize,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.2,
+              shadows: _isHovered
+                  ? [
+                      Shadow(
+                        color: const Color(0xFF00FFFF).withValues(alpha: 0.6),
+                        blurRadius: 12,
+                      ),
+                    ]
+                  : null,
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavLinkItem extends StatefulWidget {
+  final String title;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  const _NavLinkItem({
+    required this.title,
+    required this.isActive,
+    required this.onTap,
+  });
+
+  @override
+  State<_NavLinkItem> createState() => _NavLinkItemState();
+}
+
+class _NavLinkItemState extends State<_NavLinkItem> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool highlighted = widget.isActive || _isHovered;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      opaque: true,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          decoration: BoxDecoration(
+            color: widget.isActive
+                ? const Color(0xFF00FFFF).withValues(alpha: 0.14)
+                : (_isHovered
+                      ? Colors.white.withValues(alpha: 0.06)
+                      : Colors.transparent),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(
+              color: widget.isActive
+                  ? const Color(0xFF00FFFF).withValues(alpha: 0.35)
+                  : Colors.transparent,
+            ),
+          ),
+          child: Text(
+            widget.title,
+            style: GoogleFonts.poppins(
+              color: widget.isActive
+                  ? const Color(0xFF00FFFF)
+                  : (highlighted ? Colors.white : Colors.grey.shade400),
+              fontWeight: widget.isActive ? FontWeight.w600 : FontWeight.w500,
+              fontSize: 13.5,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HireMeButton extends StatefulWidget {
+  final bool compact;
+  final VoidCallback onTap;
+
+  const _HireMeButton({required this.compact, required this.onTap});
+
+  @override
+  State<_HireMeButton> createState() => _HireMeButtonState();
+}
+
+class _HireMeButtonState extends State<_HireMeButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      opaque: true,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(
+            horizontal: widget.compact ? 12 : 18,
+            vertical: widget.compact ? 7 : 10,
+          ),
+          decoration: BoxDecoration(
+            color: _isHovered
+                ? const Color(0xFF00FFFF).withValues(alpha: 0.18)
+                : const Color(0xFF00FFFF).withValues(alpha: 0.09),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(
+              color: _isHovered
+                  ? const Color(0xFF00FFFF)
+                  : const Color(0xFF00FFFF).withValues(alpha: 0.35),
+            ),
+            boxShadow: _isHovered
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFF00FFFF).withValues(alpha: 0.24),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : const [],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const BlinkingDot(color: Color(0xFF00FF88), size: 7),
+              const SizedBox(width: 8),
+              Text(
+                'Hire Me',
+                style: GoogleFonts.poppins(
+                  color: const Color(0xFF00FFFF),
+                  fontWeight: FontWeight.w600,
+                  fontSize: widget.compact ? 12.5 : 13.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MenuTriggerButton extends StatefulWidget {
+  final VoidCallback? onTap;
+
+  const _MenuTriggerButton({required this.onTap});
+
+  @override
+  State<_MenuTriggerButton> createState() => _MenuTriggerButtonState();
+}
+
+class _MenuTriggerButtonState extends State<_MenuTriggerButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      opaque: true,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: _isHovered
+                ? const Color(0xFF00FFFF).withValues(alpha: 0.12)
+                : Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: _isHovered
+                  ? const Color(0xFF00FFFF).withValues(alpha: 0.5)
+                  : Colors.white.withValues(alpha: 0.12),
+            ),
+          ),
+          child: const Icon(
+            Icons.menu_rounded,
+            color: Colors.white,
+            size: 20,
           ),
         ),
       ),

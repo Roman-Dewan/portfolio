@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BlinkingDot extends StatefulWidget {
   final Color color;
@@ -9,8 +8,8 @@ class BlinkingDot extends StatefulWidget {
   const BlinkingDot({
     super.key,
     this.color = const Color(0xFF00FFFF),
-    this.size = 10.0,
-    this.duration = const Duration(milliseconds: 800),
+    this.size = 8.0,
+    this.duration = const Duration(milliseconds: 900),
   });
 
   @override
@@ -39,11 +38,20 @@ class _BlinkingDotState extends State<BlinkingDot>
   @override
   Widget build(BuildContext context) {
     return FadeTransition(
-      opacity: _blinkController,
+      opacity: Tween<double>(begin: 0.35, end: 1.0).animate(_blinkController),
       child: Container(
-        height: widget.size.h, // Uses screenutil for height
-        width: widget.size.w, // Uses screenutil for width
-        decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color),
+        height: widget.size,
+        width: widget.size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: widget.color,
+          boxShadow: [
+            BoxShadow(
+              color: widget.color.withValues(alpha: 0.5),
+              blurRadius: 6,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'dart:math' as math;
+import 'package:material_ui/material_ui.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class FloatingBadge extends StatefulWidget {
   final String text;
@@ -15,14 +14,15 @@ class FloatingBadge extends StatefulWidget {
 
 class _FloatingBadgeState extends State<FloatingBadge>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
+  late final AnimationController _controller;
+  bool _isHovered = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2000),
+      duration: const Duration(milliseconds: 2200),
     )..repeat();
   }
 
@@ -34,33 +34,46 @@ class _FloatingBadgeState extends State<FloatingBadge>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        final double phase = (widget.delayMs / 1000.0) * math.pi;
-        final double offsetY =
-            math.sin((_controller.value * 2 * math.pi) - phase) * 8.0;
+    return MouseRegion(
+      opaque: true,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final double phase = (widget.delayMs / 1000.0) * math.pi;
+          final double offsetY =
+              math.sin((_controller.value * 2 * math.pi) - phase) * 6.0;
 
-        return Transform.translate(
-          offset: Offset(0, offsetY),
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFF0A0F18),
-              borderRadius: BorderRadius.circular(24.r),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-            ),
-            child: Text(
-              widget.text,
-              style: GoogleFonts.poppins(
-                color: Colors.grey.shade300,
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w500,
-              ),
+          return Transform.translate(
+            offset: Offset(0, offsetY),
+            child: child,
+          );
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          decoration: BoxDecoration(
+            color: _isHovered
+                ? const Color(0xFF00FFFF).withValues(alpha: 0.12)
+                : const Color(0xFF0A0F18),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: _isHovered
+                  ? const Color(0xFF00FFFF)
+                  : Colors.white.withValues(alpha: 0.12),
             ),
           ),
-        );
-      },
+          child: Text(
+            widget.text,
+            style: GoogleFonts.poppins(
+              color: _isHovered ? const Color(0xFF00FFFF) : Colors.grey.shade300,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

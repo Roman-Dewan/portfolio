@@ -1,46 +1,128 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Portfolio of Roman Dewan, an App Developer specializing in Flutter.">
+  <meta name="description" content="Portfolio of Md. Roman Dewan, a Flutter Developer building scalable mobile apps, POS systems, and pub.dev packages.">
+  <meta name="theme-color" content="#050B14">
+
+  <!-- Font preconnect hints -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Roman Dewan | Flutter Developer">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Md. Roman Dewan | Flutter Developer">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/webp" href="favicon.webp"/>
 
-  <title>Roman Dewan | Flutter Developer</title>
+  <title>Md. Roman Dewan | Flutter Developer</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #050B14;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    #app-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: radial-gradient(circle at 50% 35%, rgba(0, 255, 255, 0.12), #050B14 60%);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #app-splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-ring-wrap {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .splash-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 255, 255, 0.14);
+      border-top-color: #00FFFF;
+      animation: rd-spin 0.9s linear infinite;
+    }
+
+    .splash-logo {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #00FFFF;
+      text-shadow: 0 0 14px rgba(0, 255, 255, 0.45);
+    }
+
+    .splash-subtitle {
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    @keyframes rd-spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="app-splash" aria-label="Loading portfolio">
+    <div class="splash-ring-wrap">
+      <div class="splash-ring"></div>
+      <div class="splash-logo">&lt; RD /&gt;</div>
+    </div>
+    <div class="splash-subtitle">Md. Roman Dewan &middot; Flutter Developer</div>
+  </div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <script>
+    (function () {
+      function hideSplash() {
+        var splash = document.getElementById('app-splash');
+        if (!splash || splash.classList.contains('hidden')) return;
+        splash.classList.add('hidden');
+        document.documentElement.style.overflow = 'auto';
+        document.body.style.overflow = 'auto';
+        setTimeout(function () {
+          if (splash && splash.parentNode) {
+            splash.parentNode.removeChild(splash);
+          }
+        }, 400);
+      }
+
+      window.addEventListener('flutter-first-frame', hideSplash, { once: true });
+      // Fallback in case flutter-first-frame does not fire in an edge browser setup.
+      setTimeout(hideSplash, 12000);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

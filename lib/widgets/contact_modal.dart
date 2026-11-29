@@ -1,37 +1,189 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:roman_portfolio/core/responsive/responsive_layout.dart';
+import 'package:roman_portfolio/core/utils/link_launcher.dart';
+import 'package:roman_portfolio/widgets/blinking_dot.dart';
 
 class ContactModal extends StatelessWidget {
+  static const String email = 'roman.dewan18@gmail.com';
+  static const String resumeUrl =
+      'https://drive.google.com/drive/folders/1DKI22wkGIax23KDr8Pd-V0AIpM2Jz6u_?usp=sharing';
+
   const ContactModal({super.key});
 
-  Widget _buildEmailBox(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final bool isMobile = ResponsiveLayout.isMobile(context);
 
+    return Dialog(
+      backgroundColor: const Color(0xFF0F1722),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 600),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(isMobile ? 20 : 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Top indicator
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+
+              // Status + Close button
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const BlinkingDot(color: Color(0xFF00FF88), size: 8),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'AVAILABLE FOR COLLABORATION',
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.poppins(
+                              color: const Color(0xFF00FF88),
+                              fontSize: isMobile ? 11 : 12,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _HoverCloseButton(onTap: () => Navigator.of(context).pop()),
+                ],
+              ),
+              const SizedBox(height: 18),
+
+              // Title
+              RichText(
+                text: TextSpan(
+                  style: GoogleFonts.poppins(
+                    fontSize: isMobile ? 26 : 36,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    height: 1.12,
+                    letterSpacing: -1,
+                  ),
+                  children: const [
+                    TextSpan(text: "Let's build something\n"),
+                    TextSpan(
+                      text: 'together.',
+                      style: TextStyle(color: Color(0xFF00FFFF)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+
+              // Email Card
+              _buildEmailBox(isMobile),
+              const SizedBox(height: 22),
+
+              Text(
+                'ALSO FIND ME ON',
+                style: GoogleFonts.poppins(
+                  color: Colors.grey.shade500,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              _SocialCard(
+                title: 'GitHub',
+                subtitle: 'github.com/Roman-Dewan',
+                iconWidget: const FaIcon(
+                  FontAwesomeIcons.github,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                url: 'https://github.com/Roman-Dewan',
+              ),
+              const SizedBox(height: 10),
+              _SocialCard(
+                title: 'LinkedIn',
+                subtitle: 'Connect professionally',
+                iconWidget: const FaIcon(
+                  FontAwesomeIcons.linkedin,
+                  color: Color(0xFF0A66C2),
+                  size: 20,
+                ),
+                url: 'https://www.linkedin.com/in/md-roman-dewan-462a042b6/',
+              ),
+              const SizedBox(height: 10),
+              _SocialCard(
+                title: 'Open-Source Packages (pub.dev)',
+                subtitle: 'netly · posprint_kit',
+                iconWidget: const Icon(
+                  Icons.inventory_2_outlined,
+                  color: Color(0xFF00FFFF),
+                  size: 21,
+                ),
+                url: 'https://pub.dev/packages/netly',
+              ),
+              const SizedBox(height: 10),
+              _SocialCard(
+                title: 'View Resume',
+                subtitle: 'Google Drive · Updated 2026',
+                iconWidget: const Icon(
+                  Icons.description_outlined,
+                  color: Color(0xFF00FF88),
+                  size: 21,
+                ),
+                url: resumeUrl,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmailBox(bool isMobile) {
     final emailInfo = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "EMAIL",
+          'EMAIL',
           style: GoogleFonts.poppins(
             color: Colors.grey.shade500,
-            fontSize: 12.sp,
+            fontSize: 11,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.5,
           ),
         ),
-        SizedBox(height: 4.h),
+        const SizedBox(height: 4),
         FittedBox(
           fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
           child: Text(
-            "roman.dewan18@gmail.com",
+            email,
             style: GoogleFonts.poppins(
               color: Colors.white,
-              fontSize: isMobile ? 14.sp : 16.sp,
+              fontSize: isMobile ? 14 : 15.5,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -39,243 +191,136 @@ class ContactModal extends StatelessWidget {
       ],
     );
 
-    final actionButtons = isMobile
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const _CopyButton(email: "roman.dewan18@gmail.com"),
-              SizedBox(height: 8.h),
-              _buildSendEmailBtn(),
-            ],
-          )
-        : Row(
-            children: [
-              const _CopyButton(email: "roman.dewan18@gmail.com"),
-              SizedBox(width: 12.w),
-              _buildSendEmailBtn(),
-            ],
-          );
+    final buttons = Wrap(
+      spacing: 10,
+      runSpacing: 8,
+      children: const [
+        _CopyButton(email: email),
+        _SendEmailButton(),
+      ],
+    );
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 16.w : 20.w,
-        vertical: 16.h,
+        horizontal: isMobile ? 14 : 18,
+        vertical: 16,
       ),
       decoration: BoxDecoration(
-        color: Colors.transparent,
-        border: Border.all(color: Colors.grey.shade800),
-        borderRadius: BorderRadius.circular(16.r),
+        color: Colors.white.withValues(alpha: 0.02),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: isMobile
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                emailInfo,
-                SizedBox(height: 16.h),
-                actionButtons,
-              ],
+              children: [emailInfo, const SizedBox(height: 14), buttons],
             )
           : Row(
               children: [
                 Expanded(child: emailInfo),
-                actionButtons,
+                const SizedBox(width: 12),
+                buttons,
               ],
             ),
     );
   }
+}
 
-  Widget _buildSendEmailBtn() {
+class _HoverCloseButton extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const _HoverCloseButton({required this.onTap});
+
+  @override
+  State<_HoverCloseButton> createState() => _HoverCloseButtonState();
+}
+
+class _HoverCloseButtonState extends State<_HoverCloseButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
+      opaque: true,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
-        onTap: () async {
-          final Uri emailLaunchUri = Uri.parse(
-            'https://mail.google.com/mail/?view=cm&fs=1&to=roman.dewan18@gmail.com',
-          );
-          if (await canLaunchUrl(emailLaunchUri)) {
-            await launchUrl(emailLaunchUri);
-          }
-        },
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: const Color(0xFF00FFFF),
-            borderRadius: BorderRadius.circular(12.r),
+            color: _isHovered
+                ? Colors.white.withValues(alpha: 0.14)
+                : Colors.white.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(10),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                "Send Email",
-                style: GoogleFonts.poppins(
-                  color: Colors.black,
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(width: 4.w),
-              Icon(Icons.arrow_forward, color: Colors.black, size: 16.sp),
-            ],
-          ),
+          child: const Icon(Icons.close, color: Colors.white70, size: 18),
         ),
       ),
     );
   }
+}
+
+class _SendEmailButton extends StatefulWidget {
+  const _SendEmailButton();
+
+  @override
+  State<_SendEmailButton> createState() => _SendEmailButtonState();
+}
+
+class _SendEmailButtonState extends State<_SendEmailButton> {
+  bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = ResponsiveLayout.isMobile(context);
-
-    return Dialog(
-      backgroundColor: const Color(0xFF0F1722),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24.r),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-      ),
-      insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 600.w),
-        child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(isMobile ? 24.w : 32.w),
-          child: Column(
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      opaque: true,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => launchExternalUrl(
+          'https://mail.google.com/mail/?view=cm&fs=1&to=${ContactModal.email}',
+        ),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+          decoration: BoxDecoration(
+            color: _isHovered ? Colors.white : const Color(0xFF00FFFF),
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: _isHovered
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFF00FFFF).withValues(alpha: 0.35),
+                      blurRadius: 16,
+                    ),
+                  ]
+                : const [],
+          ),
+          child: Row(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top drag handle / indicator
-              Center(
-                child: Container(
-                  width: 40.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(2.r),
-                  ),
-                ),
-              ),
-              SizedBox(height: 24.h),
-
-              // Available for work tag & Close button
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 8.w,
-                        height: 8.w,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF00FF88),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      SizedBox(width: 8.w),
-                      Text(
-                        "AVAILABLE FOR WORK",
-                        style: GoogleFonts.poppins(
-                          color: const Color(0xFF00FF88),
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                  MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Container(
-                        padding: EdgeInsets.all(8.w),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        child: Icon(
-                          Icons.close,
-                          color: Colors.grey.shade400,
-                          size: 20.sp,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: isMobile ? 12.h : 24.h),
-
-              // Title
-              RichText(
-                text: TextSpan(
-                  style: GoogleFonts.poppins(
-                    fontSize: isMobile ? 24.sp : 42.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    height: 1.1,
-                    letterSpacing: -1,
-                  ),
-                  children: const [
-                    TextSpan(text: "Let's build something\n"),
-                    TextSpan(
-                      text: "together.",
-                      style: TextStyle(color: Color(0xFF00FFFF)),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: isMobile ? 16.h : 32.h),
-
-              // Email box
-              _buildEmailBox(context),
-              SizedBox(height: isMobile ? 16.h : 32.h),
-
-              // Also find me on section
               Text(
-                "ALSO FIND ME ON",
+                'Send Email',
                 style: GoogleFonts.poppins(
-                  color: Colors.grey.shade500,
-                  fontSize: isMobile ? 10.sp : 12.sp,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.5,
+                  color: Colors.black,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              SizedBox(height: isMobile ? 8.h : 16.h),
-
-              _SocialCard(
-                title: "GitHub",
-                subtitle: "See my open-source work",
-                iconWidget: FaIcon(
-                  FontAwesomeIcons.github,
-                  color: Colors.white,
-                  size: isMobile ? 18.sp : 24.sp,
+              const SizedBox(width: 6),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                transform: Matrix4.translationValues(_isHovered ? 3 : 0, 0, 0),
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Colors.black,
+                  size: 16,
                 ),
-                url: "https://github.com/roman-dewan",
-                isMobile: isMobile,
-              ),
-              SizedBox(height: isMobile ? 8.h : 12.h),
-              _SocialCard(
-                title: "LinkedIn",
-                subtitle: "Connect professionally",
-                iconWidget: FaIcon(
-                  FontAwesomeIcons.linkedin,
-                  color: const Color(0xFF0077b5),
-                  size: isMobile ? 18.sp : 24.sp,
-                ),
-                url: "https://www.linkedin.com/in/md-roman-dewan-462a042b6/",
-                isMobile: isMobile,
-              ),
-              SizedBox(height: isMobile ? 8.h : 12.h),
-              _SocialCard(
-                title: "Download Resume",
-                subtitle: "PDF · Updated 2025",
-                iconWidget: Icon(
-                  Icons.download_outlined,
-                  color: const Color(0xFF00FF88),
-                  size: isMobile ? 18.sp : 24.sp,
-                ),
-                url:
-                    "https://drive.google.com/file/d/1EDraX7FNrGdBeQcYDrwy1Ab6M6k_r0jq/view?usp=sharing",
-                isMobile: isMobile,
               ),
             ],
           ),
@@ -302,9 +347,11 @@ class _CopyButtonState extends State<_CopyButton> {
   Widget build(BuildContext context) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
+      opaque: true,
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: () async {
           await Clipboard.setData(ClipboardData(text: widget.email));
           setState(() => _copied = true);
@@ -315,34 +362,33 @@ class _CopyButtonState extends State<_CopyButton> {
           });
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
             color: _isHovered
-                ? Colors.white.withValues(alpha: 0.1)
-                : Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(12.r),
+                ? Colors.white.withValues(alpha: 0.12)
+                : Colors.white.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: _isHovered
-                  ? Colors.white.withValues(alpha: 0.2)
-                  : Colors.transparent,
+                  ? const Color(0xFF00FFFF).withValues(alpha: 0.5)
+                  : Colors.white.withValues(alpha: 0.08),
             ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                _copied ? Icons.check : Icons.copy,
-                color: Colors.white,
-                size: 16.sp,
+                _copied ? Icons.check_rounded : Icons.copy_rounded,
+                color: _copied ? const Color(0xFF00FF88) : Colors.white,
+                size: 16,
               ),
-              SizedBox(width: 8.w),
+              const SizedBox(width: 6),
               Text(
-                _copied ? "Copied" : "Copy",
+                _copied ? 'Copied' : 'Copy',
                 style: GoogleFonts.poppins(
                   color: Colors.white,
-                  fontSize: 14.sp,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -359,14 +405,12 @@ class _SocialCard extends StatefulWidget {
   final String subtitle;
   final Widget iconWidget;
   final String url;
-  final bool isMobile;
 
   const _SocialCard({
     required this.title,
     required this.subtitle,
     required this.iconWidget,
     required this.url,
-    this.isMobile = false,
   });
 
   @override
@@ -380,36 +424,30 @@ class _SocialCardState extends State<_SocialCard> {
   Widget build(BuildContext context) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
+      opaque: true,
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
-        onTap: () async {
-          final uri = Uri.parse(widget.url);
-          if (await canLaunchUrl(uri)) {
-            await launchUrl(uri);
-          }
-        },
+        behavior: HitTestBehavior.opaque,
+        onTap: () => launchExternalUrl(widget.url),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(
-            horizontal: 20.w,
-            vertical: widget.isMobile ? 10.h : 16.h,
-          ),
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           decoration: BoxDecoration(
             color: _isHovered
-                ? Colors.white.withValues(alpha: 0.05)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(16.r),
+                ? const Color(0xFF00FFFF).withValues(alpha: 0.07)
+                : Colors.white.withValues(alpha: 0.02),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: _isHovered
-                  ? Colors.white.withValues(alpha: 0.1)
-                  : Colors.white.withValues(alpha: 0.05),
+                  ? const Color(0xFF00FFFF).withValues(alpha: 0.4)
+                  : Colors.white.withValues(alpha: 0.07),
             ),
           ),
           child: Row(
             children: [
               widget.iconWidget,
-              SizedBox(width: 16.w),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -418,25 +456,26 @@ class _SocialCardState extends State<_SocialCard> {
                       widget.title,
                       style: GoogleFonts.poppins(
                         color: Colors.white,
-                        fontSize: widget.isMobile ? 12.sp : 16.sp,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    SizedBox(height: 2.h),
                     Text(
                       widget.subtitle,
                       style: GoogleFonts.poppins(
-                        color: Colors.grey.shade500,
-                        fontSize: widget.isMobile ? 10.sp : 14.sp,
+                        color: Colors.grey.shade400,
+                        fontSize: 12.5,
                       ),
                     ),
                   ],
                 ),
               ),
               Icon(
-                Icons.open_in_new,
-                color: Colors.grey.shade600,
-                size: widget.isMobile ? 14.sp : 18.sp,
+                Icons.open_in_new_rounded,
+                color: _isHovered
+                    ? const Color(0xFF00FFFF)
+                    : Colors.grey.shade500,
+                size: 18,
               ),
             ],
           ),
